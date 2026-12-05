@@ -1,0 +1,23 @@
+AC | 状态项 | 期望值 | 实测值 | 证据文件 | 结论
+AC1 | 登记前两位嘉宾 HTTP 状态 | 201,201 | 201,201 | docs/checks/ac-states.log | PASS
+AC1 | 处理接口 HTTP 状态 | 409 | 409 | docs/checks/ac-states.log | PASS
+AC1 | 缺失清单嘉宾数 | 1 | 1 | docs/checks/ac-states.log | PASS
+AC1 | 缺失清单点名的嘉宾 | 嘉宾丙 | 嘉宾丙 | docs/checks/ac-states.log | PASS
+AC1 | 缺失清单缺失用途 | voice,portrait,episode | voice,portrait,episode | docs/checks/ac-states.log | PASS
+AC1 | 项目 consent_status | partial | partial | docs/checks/ac-states.log | PASS
+AC2 | 登记 voice+episode 授权 HTTP 状态 | 201 | 201 | docs/checks/ac-states.log | PASS
+AC2 | 生成切片脚本 HTTP 状态 | 409 | 409 | docs/checks/ac-states.log | PASS
+AC2 | 拒绝原因代码 | CONSENT_SCOPE_DENIED | CONSENT_SCOPE_DENIED | docs/checks/ac-states.log | PASS
+AC2 | 被拦嘉宾 | 嘉宾甲 | 嘉宾甲 | docs/checks/ac-states.log | PASS
+AC2 | 同一授权下生成节目介绍 HTTP 状态 | 200 | 200 | docs/checks/ac-states.log | PASS
+AC3 | 登记昨日到期授权 HTTP 状态 | 201 | 201 | docs/checks/ac-states.log | PASS
+AC3 | 处理接口 HTTP 状态 | 409 | 409 | docs/checks/ac-states.log | PASS
+AC3 | 失效原因代码 | EXPIRED | EXPIRED | docs/checks/ac-states.log | PASS
+AC3 | 校验日期 checked_on | 2026-12-05 | 2026-12-05 | docs/checks/ac-states.log | PASS
+AC4 | 用例一 · 新建项目状态 | missing | missing | docs/checks/ac-states.log | PASS
+AC4 | 用例二 · 登记 1/2 位后状态 | partial | partial | docs/checks/ac-states.log | PASS
+AC4 | 用例三 · 登记 2/2 位后状态 | complete | complete | docs/checks/ac-states.log | PASS
+AC4 | 删除一位后状态 | partial | partial | docs/checks/ac-states.log | PASS
+AC4 | 删除全部后状态 | missing | missing | docs/checks/ac-states.log | PASS
+
+TOTAL=20 PASS=20 FAIL=0

@@ -1,0 +1,15 @@
+# HTTP 链路冒烟（ASGI 传输层，SQLite 临时库，虚构数据）
+
+POST   /api/ip/projects                                           -> 201  consent_status=missing
+POST   /api/ip/projects/{id}/consents [嘉宾甲]                       -> 201  scopes=['voice', 'portrait', 'episode', 'clips']
+POST   /api/ip/projects/{id}/consents [嘉宾乙]                       -> 201  scopes=['voice', 'portrait', 'episode', 'clips']
+POST   /api/ip/projects/{id}/consents [重复]                        -> 409  CONSENT_DUPLICATE
+POST   /api/ip/projects/{id}/process                              -> 409  missing=['嘉宾丙'] status=partial
+GET    /api/ip/projects/{id}/consents                             -> 200  total=2
+POST   /api/ip/projects/{id}/artifacts/clips                      -> 409  CONSENT_SCOPE_DENIED
+POST   /api/ip/projects/{id}/process [昨日到期]                       -> 409  reasons=['EXPIRED']
+POST   /api/ip/projects/{id}/consents [补齐第三位]                     -> 201  补齐出镜名单
+POST   /api/ip/projects/{id}/process [齐全]                         -> 200  accepted=True
+POST   /api/ip/projects/{id}/artifacts/clips [齐全]                 -> 200  segments=2
+
+ROWS=11 FAILURES=0

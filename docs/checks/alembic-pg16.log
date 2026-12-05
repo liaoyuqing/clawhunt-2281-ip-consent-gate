@@ -1,0 +1,15 @@
+# Alembic 迁移在 PostgreSQL 16 上的实跑输出
+
+$ alembic upgrade head
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001_ip_consents, initial schema: ip_projects / ip_consents / ip_artifacts
+exit_code=0
+
+$ python scripts/verify_pg.py
+POSTGRES_VERSION: 16.16
+ALEMBIC_VERSION: 0001_ip_consents
+TABLES: ['alembic_version', 'ip_artifacts', 'ip_consents', 'ip_projects']
+IP_CONSENTS_INDEXES: ['ip_consents_pkey', 'ix_ip_consents_guest_key', 'ix_ip_consents_org_id', 'ix_ip_consents_project_guest_live', 'ix_ip_consents_project_id', 'ix_ip_consents_site_id', 'uq_ip_consents_project_guest']
+IP_CONSENTS_COLUMNS: [('id', 'uuid'), ('org_id', 'character varying'), ('site_id', 'character varying'), ('created_at', 'timestamp with time zone'), ('created_by', 'character varying'), ('updated_at', 'timestamp with time zone'), ('deleted_at', 'timestamp with time zone'), ('project_id', 'uuid'), ('guest_display_name', 'character varying'), ('guest_key', 'character varying'), ('consent_doc_no', 'character varying'), ('scopes', 'json'), ('valid_from', 'date'), ('valid_until', 'date'), ('attachment_key', 'character varying'), ('attachment_filename', 'character varying'), ('attachment_content_type', 'character varying'), ('attachment_size', 'integer'), ('recorded_by', 'character varying')]
+exit_code=0
