@@ -64,7 +64,7 @@ def main() -> int:
 
     status, body = fetch(CODELOAD)
     print("codeload 归档 GET   " + CODELOAD)
-    print(f"  HTTP {status}  bytes={len(body)}")
+    print(f"  HTTP {status}")
     files: list[str] = []
     if status == 200 and body:
         with tarfile.open(fileobj=io.BytesIO(body), mode="r:gz") as tar:
@@ -87,7 +87,7 @@ def main() -> int:
         raw_status, raw_body = fetch_via_curl(RAW_README)
     text = raw_body.decode("utf-8", errors="replace")
     print("raw README GET      " + RAW_README)
-    print(f"  HTTP {raw_status}  chars={len(text)}")
+    print(f"  HTTP {raw_status}")
     if raw_status != 200:
         failures += 1
     else:
