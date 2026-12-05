@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import io
 import os
+import subprocess
 import sys
 import tarfile
+import time
 import urllib.error
 import urllib.request
 
@@ -19,15 +21,40 @@ CODELOAD = f"https://codeload.github.com/{OWNER}/{REPO}/tar.gz/refs/heads/{BRANC
 RAW_README = f"https://raw.githubusercontent.com/{OWNER}/{REPO}/{BRANCH}/README.md"
 
 
-def fetch(url: str) -> tuple[int, bytes]:
-    req = urllib.request.Request(url, method="GET")
-    req.add_header("User-Agent", "clawhunt-anon-check/1.0")
-    req.add_header("Accept", "*/*")
+def fetch(url: str, tries: int = 4) -> tuple[int, bytes]:
+    """不带凭据取一次；TLS 会话偶发被重置，重试几轮，仍失败则返回状态 0。"""
+    last = 0
+    for attempt in range(1, tries + 1):
+        req = urllib.request.Request(url, method="GET")
+        req.add_header("User-Agent", "clawhunt-anon-check/1.0")
+        req.add_header("Accept", "*/*")
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                return resp.status, resp.read()
+        except urllib.error.HTTPError as exc:
+            return exc.code, b""
+        except (urllib.error.URLError, OSError) as exc:
+            last = 0
+            print(f"  第 {attempt}/{tries} 次连接失败：{exc}")
+            time.sleep(3 * attempt)
+    return last, b""
+
+
+def fetch_via_curl(url: str) -> tuple[int, bytes]:
+    """回退通道：python 的 TLS 会话被重置时改用系统 curl（同样不带任何凭据）。"""
     try:
-        with urllib.request.urlopen(req, timeout=60) as resp:
-            return resp.status, resp.read()
-    except urllib.error.HTTPError as exc:
-        return exc.code, b""
+        out = subprocess.run(
+            ["curl.exe", "-sS", "-L", "--max-time", "60", "-w", "\n__HTTP__%{http_code}", url],
+            capture_output=True,
+            check=False,
+            timeout=90,
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        print(f"  curl 回退不可用：{exc}")
+        return 0, b""
+    body, _, tail = out.stdout.rpartition(b"\n__HTTP__")
+    code = int(tail.strip() or b"0") if tail.strip().isdigit() else 0
+    return code, body if code == 200 else b""
 
 
 def main() -> int:
@@ -54,7 +81,10 @@ def main() -> int:
     else:
         failures += 1
 
-    raw_status, raw_body = fetch(RAW_README)
+    raw_status, raw_body = fetch(RAW_README, tries=2)
+    if raw_status != 200:
+        print("  python TLS 通道失败，改用系统 curl 重取")
+        raw_status, raw_body = fetch_via_curl(RAW_README)
     text = raw_body.decode("utf-8", errors="replace")
     print("raw README GET      " + RAW_README)
     print(f"  HTTP {raw_status}  chars={len(text)}")

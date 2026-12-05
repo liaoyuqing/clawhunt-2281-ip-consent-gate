@@ -119,6 +119,7 @@ IP_TEST_PG=1 PG_HOST=... PG_PORT=... PG_PASSWORD=... \
 | `docs/checks/alembic-pg16.log` | 迁移在 PG16 上 upgrade head 的原始输出与结构核对 |
 | `docs/checks/coverage-sqlite.log` | 覆盖率实测（app/ 合计 98%） |
 | `docs/checks/run-checks.log` | `scripts/run_checks.py` 一条命令跑完四步（pytest → AC 断言 → HTTP 冒烟 → 日志归一）的总输出 |
+| `docs/checks/anonymous-access.log` | 匿名可读实测：codeload 归档 200（41 个文件）与 raw README 200，均不带凭据 |
 
 复跑证据（无需数据库口令即可跑前两项）：
 
